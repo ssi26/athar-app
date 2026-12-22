@@ -1,1 +1,772 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>أَثَر | ATHAR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #202719;
+      --panel: #2a3321;
+      --card: #303a27;
+      --cream: #f2eddf;
+      --muted: #b8b69f;
+      --olive: #b6aa8e;
+      --line: rgba(242, 237, 223, 0.14);
+      --accent: #d5c7a4;
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.30);
+
+      --w-body: 400;
+      --w-title: 500;
+      --w-strong: 700;
+      --w-count: 500;
+      --radius-lg: 26px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+      --sidebar-w: 76px;
+    }
+
+    body[data-font="thin"] { --w-body: 300; --w-title: 400; --w-strong: 500; --w-count: 300; }
+    body[data-font="medium"] { --w-body: 400; --w-title: 500; --w-strong: 700; --w-count: 500; }
+    body[data-font="broad"] { --w-body: 500; --w-title: 700; --w-strong: 800; --w-count: 700; }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--cream);
+      font-family: "Tajawal", system-ui, -apple-system, sans-serif;
+      font-weight: var(--w-body);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 80% 10%, rgba(182, 170, 142, 0.08), transparent 40%),
+        radial-gradient(circle at 15% 85%, rgba(213, 199, 164, 0.06), transparent 45%);
+      z-index: 0;
+    }
+
+    button, input, textarea { font-family: inherit; color: inherit; border: none; background: none; outline: none; }
+    button { cursor: pointer; }
+
+    .app-shell { position: relative; z-index: 1; min-height: 100vh; display: flex; justify-content: center; padding: 20px 16px 104px; }
+
+    .sidebar {
+      position: fixed; right: 20px; top: 50%; transform: translateY(-50%); width: var(--sidebar-w);
+      background: rgba(42, 51, 33, 0.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--line); border-radius: 999px; padding: 14px 10px;
+      display: flex; flex-direction: column; align-items: center; gap: 10px; box-shadow: var(--shadow); z-index: 40;
+    }
+
+    .sidebar-brand {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: linear-gradient(145deg, var(--accent), var(--olive)); color: #222719;
+      display: grid; place-items: center; font-size: 20px; font-weight: var(--w-strong);
+      margin-bottom: 4px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); transition: transform 0.2s ease;
+    }
+    .sidebar-brand:active { transform: scale(0.94); }
+    .nav-divider { width: 28px; height: 1px; background: var(--line); margin: 2px 0; }
+
+    .nav-btn {
+      position: relative; width: 48px; height: 48px; border-radius: 16px;
+      display: grid; place-items: center; color: var(--muted);
+      transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    }
+    .nav-btn svg { width: 22px; height: 22px; stroke-width: 1.8; }
+    .nav-btn:hover { background: rgba(242, 237, 223, 0.06); color: var(--cream); }
+    .nav-btn.active { background: var(--olive); color: #222719; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2); }
+    .nav-btn:active { transform: scale(0.92); }
+
+    .nav-btn::after {
+      content: attr(data-tooltip); position: absolute; right: calc(100% + 12px); top: 50%;
+      transform: translateY(-50%) translateX(6px); background: var(--panel); color: var(--cream);
+      border: 1px solid var(--line); padding: 6px 12px; border-radius: 10px; font-size: 13px;
+      font-weight: var(--w-title); white-space: nowrap; opacity: 0; pointer-events: none;
+      box-shadow: var(--shadow); transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .nav-btn:hover::after { opacity: 1; transform: translateY(-50%) translateX(0); }
+
+    .main-stage { width: 100%; max-width: 620px; display: flex; flex-direction: column; gap: 20px; }
+
+    .topbar { display: flex; align-items: center; justify-content: space-between; padding: 4px 2px; }
+    .brand-lockup { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 40px; height: 40px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line);
+      color: var(--accent); display: grid; place-items: center; font-size: 19px; font-weight: var(--w-strong);
+      transition: transform 0.18s ease, border-color 0.2s ease;
+    }
+    .brand-mark:hover { border-color: var(--accent); }
+    .brand-mark:active { transform: scale(0.94); }
+    .brand-text h1 { font-size: 18px; font-weight: var(--w-strong); letter-spacing: 0.4px; line-height: 1.2; }
+    .brand-text span { font-size: 12px; color: var(--muted); letter-spacing: 1px; }
+    .date-pill { font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--line); padding: 7px 14px; border-radius: 999px; }
+
+    .tab-panel { display: none; flex-direction: column; gap: 18px; animation: fadeSlide 0.28s ease; }
+    .tab-panel.active { display: flex; }
+    @keyframes fadeSlide { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ============================================================
+       HOME DUA CARD (EXACT QUOTE SHAPE & PLACEMENT FROM IMAGE)
+       ============================================================ */
+    .dua-card {
+      position: relative;
+      background: linear-gradient(165deg, #333e29 0%, var(--card) 58%, #252e1d 100%);
+      border: 1px solid rgba(213, 199, 164, 0.26);
+      border-radius: var(--radius-lg);
+      padding: 28px 26px 20px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    /* Exact twin-pillar quote glyph positioned in top-left corner */
+    .dua-quote-mark {
+      position: absolute;
+      left: 22px;
+      top: 0;
+      width: 108px;
+      height: 82px;
+      color: rgba(182, 170, 142, 0.14);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .dua-card > *:not(.dua-quote-mark) { position: relative; z-index: 1; }
+
+    .dua-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .eyebrow-pill {
+      font-size: 13px;
+      color: var(--cream);
+      background: rgba(26, 32, 20, 0.72);
+      border: 1px solid rgba(213, 199, 164, 0.18);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-weight: var(--w-title);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .eyebrow-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+
+    .dua-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .icon-circle {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: rgba(242, 237, 223, 0.06); border: 1px solid var(--line); color: var(--cream);
+      display: grid; place-items: center; transition: background 0.18s ease, transform 0.15s ease;
+    }
+    .icon-circle:hover { background: rgba(242, 237, 223, 0.12); }
+    .icon-circle:active { transform: scale(0.92); }
+    .icon-circle svg { width: 16px; height: 16px; }
+
+    .dua-text {
+      font-size: 22px;
+      line-height: 2.05;
+      font-weight: var(--w-title);
+      color: var(--cream);
+      text-align: center;
+      margin: 4px 0 26px;
+      min-height: 112px;
+      transition: opacity 0.2s ease;
+    }
+
+    .dua-footer {
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .dua-meta { font-size: 13.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .dua-meta strong { color: var(--cream); font-weight: var(--w-title); }
+
+    .dua-read-link {
+      font-size: 14px; color: var(--accent); font-weight: var(--w-strong);
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 2px;
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+    .dua-read-link:hover { color: var(--cream); transform: translateX(-3px); }
+
+    .section-label { font-size: 13px; color: var(--muted); font-weight: var(--w-title); padding: 2px 4px 0; }
+
+    .ziyara-hero {
+      position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-lg);
+      padding: 24px 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      box-shadow: var(--shadow); cursor: pointer; transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .ziyara-hero:hover { border-color: rgba(213, 199, 164, 0.35); background: #2e3824; }
+    .ziyara-hero:active { transform: scale(0.985); }
+    .ziyara-info { display: flex; flex-direction: column; gap: 6px; }
+    .ziyara-info .tag { font-size: 12px; color: var(--accent); font-weight: var(--w-title); }
+    .ziyara-info h2 { font-size: 22px; font-weight: var(--w-strong); color: var(--cream); }
+    .ziyara-info p { font-size: 13.5px; color: var(--muted); }
+    .ziyara-play {
+      flex-shrink: 0; width: 54px; height: 54px; border-radius: 18px;
+      background: var(--olive); color: #222719; display: grid; place-items: center;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+    }
+    .ziyara-play svg { width: 24px; height: 24px; }
+
+    .ziyara-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .ziyara-subcard {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-md);
+      padding: 20px 18px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+      text-align: right; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18); transition: transform 0.18s ease, border-color 0.2s ease;
+    }
+    .ziyara-subcard:hover { border-color: rgba(213, 199, 164, 0.35); transform: translateY(-2px); }
+    .ziyara-subcard:active { transform: scale(0.97); }
+    .subcard-icon { width: 40px; height: 40px; border-radius: 12px; background: rgba(213, 199, 164, 0.12); color: var(--accent); display: grid; place-items: center; }
+    .subcard-icon svg { width: 20px; height: 20px; }
+    .ziyara-subcard h3 { font-size: 16.5px; font-weight: var(--w-strong); color: var(--cream); }
+    .ziyara-subcard span { font-size: 12.5px; color: var(--muted); }
+
+    /* TASKS TAB */
+    .panel-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow); }
+    .tasks-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .tasks-header h2 { font-size: 20px; font-weight: var(--w-strong); }
+    .tasks-badge { font-size: 12.5px; color: var(--accent); background: rgba(213, 199, 164, 0.1); border: 1px solid rgba(213, 199, 164, 0.22); padding: 4px 12px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+    .task-progress-track { height: 7px; border-radius: 999px; background: rgba(242, 237, 223, 0.08); overflow: hidden; margin-bottom: 18px; }
+    .task-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--olive), var(--accent)); border-radius: inherit; transition: width 0.3s ease; }
+    .task-add-row { display: flex; gap: 10px; margin-bottom: 18px; }
+    .task-input { flex: 1; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; font-size: 14.5px; color: var(--cream); transition: border-color 0.2s ease; }
+    .task-input::placeholder { color: var(--muted); }
+    .task-input:focus { border-color: var(--accent); }
+    .btn-primary { background: var(--olive); color: #222719; font-weight: var(--w-strong); font-size: 14.5px; padding: 0 18px; border-radius: 14px; transition: transform 0.15s ease, filter 0.15s ease; }
+    .btn-primary:hover { filter: brightness(1.05); }
+    .btn-primary:active { transform: scale(0.95); }
+    .task-list { display: flex; flex-direction: column; gap: 10px; }
+    .task-item { display: flex; align-items: center; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 15px; padding: 12px 14px; transition: opacity 0.2s ease, border-color 0.2s ease; }
+    .task-item.done { opacity: 0.65; }
+    .task-check { flex-shrink: 0; width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--olive); display: grid; place-items: center; transition: background 0.18s ease, border-color 0.18s ease; }
+    .task-item.done .task-check { background: var(--olive); border-color: var(--olive); color: #222719; }
+    .task-check svg { width: 14px; height: 14px; opacity: 0; transform: scale(0.6); transition: opacity 0.18s ease, transform 0.18s ease; }
+    .task-item.done .task-check svg { opacity: 1; transform: scale(1); }
+    .task-text { flex: 1; font-size: 15px; color: var(--cream); cursor: pointer; }
+    .task-item.done .task-text { text-decoration: line-through; color: var(--muted); }
+    .task-del { width: 30px; height: 30px; border-radius: 10px; color: var(--muted); display: grid; place-items: center; transition: background 0.15s ease, color 0.15s ease; }
+    .task-del:hover { background: rgba(242, 237, 223, 0.08); color: #e69d95; }
+    .empty-state { text-align: center; color: var(--muted); font-size: 14px; padding: 20px 0; }
+
+    /* TASBIH TAB */
+    .tasbih-header { text-align: center; display: flex; flex-direction: column; gap: 4px; margin-bottom: 4px; }
+    .tasbih-header .dhikr-title { font-size: 26px; font-weight: var(--w-strong); color: var(--cream); }
+    .tasbih-header .dhikr-hint { font-size: 13.5px; color: var(--muted); }
+    .tasbih-actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .dhikr-side, .manage-side { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 11px 14px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13.5px; font-weight: var(--w-title); color: var(--cream); transition: background 0.18s ease, border-color 0.2s ease; }
+    .dhikr-side:hover, .manage-side:hover { border-color: rgba(213, 199, 164, 0.35); background: #2f3a25; }
+    .counter-card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 32px 24px 24px; box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; gap: 20px; overflow: hidden; }
+    .count-display { font-size: 76px; line-height: 1; font-weight: var(--w-count); font-variant-numeric: tabular-nums; color: var(--cream); letter-spacing: -1px; transition: transform 0.12s ease; }
+    .count-display.pop { transform: scale(1.09); color: var(--accent); }
+    .progress-wrap { width: 100%; height: 8px; background: rgba(242, 237, 223, 0.08); border-radius: 999px; overflow: hidden; }
+    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--olive), var(--accent)); border-radius: inherit; transition: width 0.22s ease; }
+    .tap-btn { width: 100%; min-height: 76px; border-radius: 20px; background: var(--olive); color: #222719; font-size: 20px; font-weight: var(--w-strong); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24); transition: transform 0.1s ease, filter 0.15s ease; user-select: none; }
+    .tap-btn:hover { filter: brightness(1.04); }
+    .tap-btn:active { transform: scale(0.965); }
+    .counter-meta { width: 100%; display: flex; align-items: center; justify-content: space-between; font-size: 13.5px; color: var(--muted); padding-top: 2px; }
+    .reset-btn { padding: 6px 14px; border-radius: 999px; background: rgba(242, 237, 223, 0.07); border: 1px solid var(--line); color: var(--cream); font-size: 13px; transition: background 0.15s ease; }
+    .reset-btn:hover { background: rgba(242, 237, 223, 0.14); }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .stat-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 18px 16px; text-align: center; }
+    .stat-label { font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
+    .stat-value { font-size: 26px; font-weight: var(--w-strong); color: var(--accent); font-variant-numeric: tabular-nums; }
+
+    .bubble-toast { position: fixed; top: 22px; left: 50%; transform: translateX(-50%) translateY(-20px); background: var(--accent); color: #222719; padding: 10px 20px; border-radius: 999px; font-size: 14px; font-weight: var(--w-strong); box-shadow: var(--shadow); opacity: 0; pointer-events: none; z-index: 120; transition: opacity 0.25s ease, transform 0.25s ease; }
+    .bubble-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* MODALS & SHEETS */
+    .overlay, .goal-overlay { position: fixed; inset: 0; background: rgba(15, 19, 11, 0.68); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 90; }
+    .overlay.open, .goal-overlay.open { display: flex; animation: fadeIn 0.2s ease; }
+    .overlay.sheet-mode { align-items: flex-end; padding: 0; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .confirm-dialog, .goal-dialog, .font-dialog { width: 100%; max-width: 380px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 26px 22px; box-shadow: var(--shadow); text-align: center; display: flex; flex-direction: column; gap: 14px; }
+    .confirm-dialog h3, .goal-dialog h3, .font-dialog h3 { font-size: 20px; font-weight: var(--w-strong); color: var(--cream); }
+    .confirm-dialog p, .goal-dialog p, .font-dialog p { font-size: 14.5px; color: var(--muted); }
+    .dialog-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+    .btn-ghost { background: rgba(242, 237, 223, 0.08); border: 1px solid var(--line); color: var(--cream); padding: 12px; border-radius: 14px; font-size: 14.5px; font-weight: var(--w-title); }
+    .btn-danger { background: #9f5d52; color: #f9f3ee; padding: 12px; border-radius: 14px; font-size: 14.5px; font-weight: var(--w-strong); }
+    .font-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 4px; }
+    .font-opt { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: border-color 0.2s ease, background 0.2s ease; }
+    .font-opt.active { background: var(--olive); color: #222719; border-color: var(--accent); }
+    .font-opt .sample { font-size: 22px; }
+    .font-opt .label { font-size: 12.5px; }
+
+    .sheet { width: 100%; max-width: 620px; max-height: 84vh; background: var(--panel); border: 1px solid var(--line); border-bottom: none; border-radius: 26px 26px 0 0; padding: 14px 22px 28px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.35); overflow-y: auto; animation: sheetUp 0.26s ease; }
+    @keyframes sheetUp { from { transform: translateY(40px); opacity: 0.7; } to { transform: translateY(0); opacity: 1; } }
+    .sheet-handle { width: 44px; height: 5px; border-radius: 999px; background: rgba(242, 237, 223, 0.2); margin: 0 auto 4px; flex-shrink: 0; }
+    .sheet-header { display: flex; align-items: center; justify-content: space-between; }
+    .sheet-header h3 { font-size: 19px; font-weight: var(--w-strong); }
+    .reader-book { font-size: 13px; color: var(--accent); margin-top: -8px; }
+    .reader-body { font-size: 18px; line-height: 2.1; color: var(--cream); white-space: pre-line; text-align: justify; padding-bottom: 12px; }
+    .dhikr-list { display: flex; flex-direction: column; gap: 8px; }
+    .dhikr-option { width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; text-align: right; transition: border-color 0.15s ease, background 0.15s ease; }
+    .dhikr-option.selected { border-color: var(--accent); background: rgba(182, 170, 142, 0.16); }
+    .dhikr-option .d-name { font-size: 16px; font-weight: var(--w-title); color: var(--cream); }
+    .dhikr-option .d-goal { font-size: 12.5px; color: var(--muted); }
+    .custom-dhikr-form { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
+    .form-row { display: flex; gap: 10px; }
+
+    @media (max-width: 780px) {
+      .app-shell { padding: 16px 14px 96px; }
+      .sidebar { right: 50%; top: auto; bottom: 14px; transform: translateX(50%); width: calc(100% - 28px); max-width: 390px; flex-direction: row; justify-content: space-around; padding: 8px 12px; gap: 4px; }
+      .sidebar-brand, .nav-divider, .nav-btn::after { display: none; }
+      .dua-quote-mark { width: 82px; height: 62px; left: 16px; }
+      .dua-text { font-size: 19px; }
+      .count-display { font-size: 64px; }
+    }
+  </style>
+</head>
+<body data-font="medium">
+
+  <div id="bubbleToast" class="bubble-toast" role="status" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <nav class="sidebar" aria-label="التنقل الرئيسي">
+      <button class="sidebar-brand" id="sidebarFontBtn" title="تغيير وزن الخط" aria-label="أَثَر - تغيير الخط">أ</button>
+      <div class="nav-divider"></div>
+      <button class="nav-btn active" data-tab="home" data-tooltip="الرئيسية" aria-label="الرئيسية">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5"></path></svg>
+      </button>
+      <button class="nav-btn" data-tab="tasks" data-tooltip="قائمة المهام" aria-label="قائمة المهام">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M8 10l2 2 4-4"></path><path d="M8 16h8"></path></svg>
+      </button>
+      <button class="nav-btn" data-tab="tasbih" data-tooltip="المسبحة" aria-label="المسبحة">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="4" r="1.4" fill="currentColor"></circle><circle cx="18.5" cy="8" r="1.2" fill="currentColor"></circle><circle cx="18.5" cy="16" r="1.2" fill="currentColor"></circle><circle cx="5.5" cy="16" r="1.2" fill="currentColor"></circle><circle cx="5.5" cy="8" r="1.2" fill="currentColor"></circle><path d="M12 20v2"></path></svg>
+      </button>
+      <div class="nav-divider"></div>
+      <button class="nav-btn" id="openFontBtn" data-tooltip="الخط / المظهر" aria-label="الخط والمظهر">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3"></path><path d="M9 20h6"></path><path d="M12 4v16"></path></svg>
+      </button>
+    </nav>
+
+    <main class="main-stage">
+      <header class="topbar">
+        <div class="brand-lockup">
+          <button class="brand-mark" id="topFontBtn" title="تغيير وزن الخط" aria-label="تغيير وزن الخط">أ</button>
+          <div class="brand-text"><h1>أَثَر</h1><span>ATHAR</span></div>
+        </div>
+        <div class="date-pill" id="todayDate">اليوم</div>
+      </header>
+
+      <section class="tab-panel active" id="tab-home">
+        <article class="dua-card">
+          <svg class="dua-quote-mark" viewBox="0 0 112 84" fill="currentColor" aria-hidden="true">
+            <path d="M14 0h28v32c0 16-8.5 29-24 34l-6-13c9-3.5 14-10.5 14.5-18H14V0zm54 0h28v32c0 16-8.5 29-24 34l-6-13c9-3.5 14-10.5 14.5-18H68V0z"/>
+          </svg>
+          <div class="dua-head">
+            <div class="eyebrow-pill"><span class="eyebrow-dot"></span><span>دعاء اليوم • الزيارات المختارة</span></div>
+            <div class="dua-controls">
+              <button class="icon-circle" id="prevDua" aria-label="الدعاء السابق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"></path></svg></button>
+              <button class="icon-circle" id="nextDua" aria-label="الدعاء التالي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg></button>
+            </div>
+          </div>
+          <p class="dua-text" id="duaText"></p>
+          <div class="dua-footer">
+            <div class="dua-meta"><strong id="duaName">مناجاة التائبين</strong><span>•</span><span id="duaBook">الصحيفة السجادية</span><span id="duaIndex" style="opacity:0.7;">(1 / 5)</span></div>
+            <button class="dua-read-link" id="readFullDuaBtn" type="button"><span>قراءة كاملة</span><span aria-hidden="true">←</span></button>
+          </div>
+        </article>
+
+        <div class="section-label">الزيارات والأدعية</div>
+
+        <article class="ziyara-hero" id="openMainZiyara" role="button" tabindex="0">
+          <div class="ziyara-info"><span class="tag">الزيارة اليومية</span><h2>زيارة عاشوراء</h2><p>اقرأ نص الزيارة كاملة في نافذة هادئة ومريحة للعين</p></div>
+          <div class="ziyara-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg></div>
+        </article>
+
+        <div class="ziyara-grid">
+          <button class="ziyara-subcard" data-reader="duaDay">
+            <div class="subcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg></div>
+            <h3>أدعية اليوم</h3><span>مقتطفات مناجاة يومية</span>
+          </button>
+          <button class="ziyara-subcard" data-reader="taqibat">
+            <div class="subcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg></div>
+            <h3>تعقيبات الصلاة</h3><span>أذكار ما بعد الفريضة</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-tasks">
+        <div class="panel-card">
+          <div class="tasks-header"><h2>قائمة المهام اليومية</h2><span class="tasks-badge" id="taskBadge">0 / 0</span></div>
+          <div class="task-progress-track"><div class="task-progress-fill" id="taskProgressFill"></div></div>
+          <form class="task-add-row" id="taskForm">
+            <input type="text" class="task-input" id="taskInput" placeholder="أضف مهمة روحية أو شخصية..." autocomplete="off" />
+            <button type="submit" class="btn-primary">إضافة</button>
+          </form>
+          <div class="task-list" id="taskList"></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-tasbih">
+        <div class="tasbih-header">
+          <div class="eyebrow-pill" style="align-self:center;"><span class="eyebrow-dot"></span><span>المسبحة الإلكترونية</span></div>
+          <h2 class="dhikr-title" id="currentDhikrTitle">سبحان الله</h2>
+          <p class="dhikr-hint" id="currentDhikrHint">اضغط على الزر للتسبيح بهدوء وطمأنينة</p>
+        </div>
+        <div class="tasbih-actions-row">
+          <button class="dhikr-side" id="openDhikrSheetBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"></path></svg><span>اختيار الذكر</span></button>
+          <button class="manage-side" id="openManageSheetBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"></path></svg><span>إضافة / الهدف</span></button>
+        </div>
+        <div class="counter-card">
+          <div class="count-display" id="countDisplay">0</div>
+          <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+          <button class="tap-btn" id="tapBtn">سبّح</button>
+          <div class="counter-meta"><span id="goalText">الهدف: 33</span><button class="reset-btn" id="resetBtn">تصفير</button></div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">اليوم</div><div class="stat-value" id="todayCount">0</div></div>
+          <div class="stat-card"><div class="stat-label">الإجمالي</div><div class="stat-value" id="totalCount">0</div></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="overlay" id="fontOverlay">
+    <div class="font-dialog" role="dialog" aria-modal="true" aria-labelledby="fontDialogTitle">
+      <h3 id="fontDialogTitle">وزن الخط</h3>
+      <p>اختر السماكة المريحة لك للقراءة والتسبيح</p>
+      <div class="font-options">
+        <button class="font-opt" data-weight="thin"><span class="sample" style="font-weight:300;">أثـر</span><span class="label">رفيع</span></button>
+        <button class="font-opt active" data-weight="medium"><span class="sample" style="font-weight:500;">أثـر</span><span class="label">متوسط</span></button>
+        <button class="font-opt" data-weight="broad"><span class="sample" style="font-weight:800;">أثـر</span><span class="label">عريض</span></button>
+      </div>
+      <button class="btn-ghost" id="closeFontBtn">تم</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="confirmOverlay">
+    <div class="confirm-dialog" role="dialog" aria-modal="true">
+      <h3>تصفير العداد؟</h3>
+      <p>سيتم تصفير عدّاد الذكر الحالي فقط مع بقاء إجمالي التسبيحات محفوظاً.</p>
+      <div class="dialog-actions"><button class="btn-ghost" id="cancelResetBtn">إلغاء</button><button class="btn-danger" id="confirmResetBtn">تصفير</button></div>
+    </div>
+  </div>
+
+  <div class="goal-overlay" id="goalOverlay">
+    <div class="goal-dialog" role="dialog" aria-modal="true">
+      <h3>تقبّل الله طاعتك</h3>
+      <p id="goalCompleteMsg">لقد أتممت الهدف اليومي لهذا الذكر بنجاح.</p>
+      <div class="dialog-actions"><button class="btn-ghost" id="goalChooseOtherBtn">ذكر آخر</button><button class="btn-primary" id="goalContinueBtn">متابعة</button></div>
+    </div>
+  </div>
+
+  <div class="overlay sheet-mode" id="readerOverlay">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h3 id="readerTitle">الزيارة</h3>
+        <button class="icon-circle" id="closeReaderBtn" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"></path></svg></button>
+      </div>
+      <div class="reader-book" id="readerBook"></div>
+      <div class="reader-body" id="readerBody"></div>
+    </div>
+  </div>
+
+  <div class="overlay sheet-mode" id="dhikrOverlay">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h3>الأذكار والهدف</h3>
+        <button class="icon-circle" id="closeDhikrBtn" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"></path></svg></button>
+      </div>
+      <div class="dhikr-list" id="dhikrList"></div>
+      <form class="custom-dhikr-form" id="customDhikrForm">
+        <div class="section-label" style="padding:0;">إضافة ذكر مخصص أو تعديل الهدف</div>
+        <input type="text" class="task-input" id="customDhikrName" placeholder="اكتب الذكر الجديد..." />
+        <div class="form-row">
+          <input type="number" class="task-input" id="customDhikrGoal" min="1" max="10000" placeholder="الهدف (مثال: 100)" />
+          <button type="submit" class="btn-primary">حفظ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <script>
+    const DUA_QUOTES = [
+      { name: "مناجاة التائبين", book: "الصحيفة السجادية", readerKey: "duaDay", text: "إلهي أَلْبَسَتْني الخطايا ثَوْبَ مَذَلَّتي، وجَلَّلَني التَّباعُدُ مِنْكَ لِباسَ مَسْكَنَتي، فاجْعَلْ لي مِنْ لَدُنْكَ رَحْمَةً وَنُوراً." },
+      { name: "دعاء السحر", book: "مفاتيح الجنان", readerKey: "duaDay", text: "اللّهُمَّ اجْعَلْ قَلْبي لِذِكْرِكَ مُطْمَئِنّاً، وَلِسانِي بِشُكْرِكَ رَطْباً، ونَفْسِي بِقَضائِكَ راضِيَةً." },
+      { name: "مناجاة الراجين", book: "الصحيفة السجادية", readerKey: "duaDay", text: "يا مَنْ إِذا سَأَلَهُ عَبْدٌ أعْطاهُ، وَإِذا أمَّلَ ما عِنْدَهُ بَلَّغَهُ مُناهُ، أَدِمْ لَنا لُطْفَكَ وَحِفْظَكَ." },
+      { name: "دعاء السكينة", book: "مختارات الأدعية", readerKey: "taqibat", text: "رَبِّ إِنِّي أَسْأَلُكَ قَلْباً خاشِعاً، وَيَقيناً صادِقاً، وَعَمَلاً مُتَقَبَّلاً، وَسَكِينَةً تَمْلأُ صَدْري." },
+      { name: "مناجاة الذاكرين", book: "الصحيفة السجادية", readerKey: "taqibat", text: "إلهي لَوْلا واجِبُ قَبُولِ أمْرِكَ لَنَزَّهْتُكَ مِنْ ذِكْري إِيّاكَ، فَاغْفِرْ لي تَقْصِيري في شُكْرِكَ." }
+    ];
+
+    const READER_CONTENT = {
+      ashura: {
+        title: "زيارة عاشوراء",
+        book: "مفاتيح الجنان",
+        body: `السَّلامُ عَلَيْكَ يا أبا عَبْدِ الله، السَّلامُ عَلَيْكَ يَا بْنَ رَسُولِ الله، السَّلامُ عَلَيْكَ يَا بْنَ أَمِيرِ المُؤْمِنِينَ وَابْنَ سَيِّدِ الوَصِيِّينَ، السَّلامُ عَلَيْكَ يَا بْنَ فاطِمَةَ سَيِّدَةِ نِساءِ العالَمِينَ.
+
+السَّلامُ عَلَيْكَ يا ثارَ الله وَابْنَ ثارِهِ وَالوِتْرَ المَوْتُورَ، السَّلامُ عَلَيْكَ وَعَلى الأرْواحِ الَّتي حَلَّتْ بِفِنائِكَ، عَلَيْكُمْ مِنِّي جَمِيعاً سَلامُ الله أَبَداً ما بَقِيتُ وَبَقِيَ اللَّيْلُ وَالنَّهارُ.
+
+يا أَبا عَبْدِ الله لَقَدْ عَظُمَتِ الرَّزِيَّةُ وَجَلَّتْ وَعَظُمَتِ المُصِيبَةُ بِكَ عَلَيْنا وَعَلى جَمِيعِ أَهْلِ الإسْلامِ...
+
+اللّهُمَّ اجْعَلْني عِنْدَكَ وَجِيهاً بِالحُسَيْنِ (عليه السلام) في الدُّنْيا وَالآخِرَةِ.`
+      },
+      duaDay: {
+        title: "أدعية اليوم",
+        book: "مفاتيح الجنان",
+        body: `اللّهُمَّ إِنِّي أَسْأَلُكَ في يَوْمي هذا وَفي كُلِّ يَوْمٍ خَيْرَ ما فيهِ وَخَيْرَ ما بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ ما فيهِ وَشَرِّ ما بَعْدَهُ.
+
+اللّهُمَّ افتَحْ لي أَبْوابَ رَحْمَتِكَ، وَيَسِّرْ لي أَسْبابَ طاعَتِكَ، وبارِكْ لي في وَقْتي وَسَعْيي وَرِزْقي.
+
+يا حَيُّ يا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لي شَأْني كُلَّهُ وَلا تَكِلْني إِلى نَفْسي طَرْفَةَ عَيْنٍ أَبَداً.`
+      },
+      taqibat: {
+        title: "تعقيبات الصلاة",
+        book: "الباقيات الصالحات",
+        body: `أَسْتَغْفِرُ اللهَ رَبِّي وَأَتُوبُ إِلَيْهِ (ثلاثاً).
+
+تسبيح الزهراء (عليها السلام):
+• اللهُ أَكْبَرُ (34 مرة)
+• الحَمْدُ للهِ (33 مرة)
+• سُبْحانَ اللهِ (33 مرة)
+
+آية الكرسي:
+اللهُ لا إِلَهَ إِلاَّ هُوَ الحَيُّ القَيُّومُ لا تَأْخُذُهُ سِنَةٌ وَلا نَوْمٌ لَهُ ما في السَّماواتِ وَما في الأَرْضِ...
+
+اللّهُمَّ صَلِّ عَلى مُحَمَّدٍ وَآلِ مُحَمَّدٍ.`
+      }
+    };
+
+    const DEFAULT_ADHKAR = [
+      { id: "subhan", name: "سبحان الله", goal: 33, hint: "تنزيه الله وتقديسه عن كل نقص" },
+      { id: "hamd", name: "الحمد لله", goal: 33, hint: "شكر الله على نعمه الظاهرة والباطنة" },
+      { id: "akbar", name: "الله أكبر", goal: 34, hint: "تعظيم الله فوق كل شيء في قلبك" },
+      { id: "tahlil", name: "لا إله إلا الله", goal: 100, hint: "كلمة التوحيد وطمأنينة القلب" },
+      { id: "istighfar", name: "أستغفر الله", goal: 70, hint: "طلب المغفرة وبداية صفحة جديدة" },
+      { id: "salawat", name: "اللهم صل على محمد وآل محمد", goal: 100, hint: "أفضل القربات وأعظمها أثراً" }
+    ];
+
+    const DEFAULT_TASKS = [
+      { id: "t1", text: "قراءة ورد من القرآن الكريم", done: false },
+      { id: "t2", text: "تسبيح الزهراء بعد الصلاة", done: true },
+      { id: "t3", text: "إتمام 100 صلاة على محمد وآل محمد", done: false }
+    ];
+
+    const STORAGE_KEY = "athar_app_v1";
+    const todayStr = new Date().toISOString().slice(0, 10);
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { font: "medium", duaIndex: 0, tasks: DEFAULT_TASKS, adhkar: DEFAULT_ADHKAR, activeDhikrId: "subhan", counts: {}, todayDate: todayStr, todayCount: 0, totalCount: 0 };
+    }
+
+    let state = loadState();
+    if (state.todayDate !== todayStr) { state.todayDate = todayStr; state.todayCount = 0; }
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+    const $ = (id) => document.getElementById(id);
+    let toastTimer;
+    function showToast(msg) {
+      const el = $("bubbleToast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    try { $("todayDate").textContent = new Date().toLocaleDateString("ar-IQ", { weekday: "long", day: "numeric", month: "long" }); }
+    catch (e) { $("todayDate").textContent = todayStr; }
+
+    const navButtons = document.querySelectorAll(".nav-btn[data-tab]");
+    const tabPanels = document.querySelectorAll(".tab-panel");
+    navButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        navButtons.forEach((b) => b.classList.toggle("active", b === btn));
+        tabPanels.forEach((p) => p.classList.toggle("active", p.id === `tab-${target}`));
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    function applyFont(weight) {
+      state.font = weight;
+      document.body.setAttribute("data-font", weight);
+      document.querySelectorAll(".font-opt").forEach((opt) => opt.classList.toggle("active", opt.dataset.weight === weight));
+      saveState();
+    }
+    applyFont(state.font || "medium");
+
+    ["topFontBtn", "sidebarFontBtn", "openFontBtn"].forEach((id) => {
+      const el = $(id);
+      if (el) el.addEventListener("click", () => $("fontOverlay").classList.add("open"));
+    });
+    $("closeFontBtn").addEventListener("click", () => $("fontOverlay").classList.remove("open"));
+    $("fontOverlay").addEventListener("click", (e) => { if (e.target === $("fontOverlay")) $("fontOverlay").classList.remove("open"); });
+    document.querySelectorAll(".font-opt").forEach((opt) => opt.addEventListener("click", () => applyFont(opt.dataset.weight)));
+
+    function getCurrentDua() { return DUA_QUOTES[state.duaIndex % DUA_QUOTES.length]; }
+    function renderDua() {
+      const q = getCurrentDua();
+      $("duaText").style.opacity = 0;
+      setTimeout(() => {
+        $("duaText").textContent = `“${q.text}”`;
+        $("duaName").textContent = q.name;
+        $("duaBook").textContent = q.book;
+        $("duaIndex").textContent = `(${state.duaIndex + 1} / ${DUA_QUOTES.length})`;
+        $("duaText").style.opacity = 1;
+      }, 110);
+    }
+
+    $("nextDua").addEventListener("click", () => { state.duaIndex = (state.duaIndex + 1) % DUA_QUOTES.length; saveState(); renderDua(); });
+    $("prevDua").addEventListener("click", () => { state.duaIndex = (state.duaIndex - 1 + DUA_QUOTES.length) % DUA_QUOTES.length; saveState(); renderDua(); });
+
+    function openReader(key) {
+      const item = READER_CONTENT[key];
+      if (!item) return;
+      $("readerTitle").textContent = item.title;
+      $("readerBook").textContent = item.book || "";
+      $("readerBody").textContent = item.body;
+      $("readerOverlay").classList.add("open");
+    }
+
+    $("readFullDuaBtn").addEventListener("click", () => openReader(getCurrentDua().readerKey || "duaDay"));
+    $("openMainZiyara").addEventListener("click", () => openReader("ashura"));
+    document.querySelectorAll(".ziyara-subcard").forEach((card) => card.addEventListener("click", () => openReader(card.dataset.reader)));
+    $("closeReaderBtn").addEventListener("click", () => $("readerOverlay").classList.remove("open"));
+    $("readerOverlay").addEventListener("click", (e) => { if (e.target === $("readerOverlay")) $("readerOverlay").classList.remove("open"); });
+    renderDua();
+
+    function renderTasks() {
+      const list = $("taskList");
+      list.innerHTML = "";
+      const tasks = state.tasks || [];
+      const doneCount = tasks.filter((t) => t.done).length;
+      $("taskBadge").textContent = `${doneCount} / ${tasks.length}`;
+      const pct = tasks.length ? Math.round((doneCount / tasks.length) * 100) : 0;
+      $("taskProgressFill").style.width = `${pct}%`;
+
+      if (!tasks.length) { list.innerHTML = `<div class="empty-state">لا توجد مهام حالياً. أضف مهمتك الأولى أعلاه.</div>`; return; }
+
+      tasks.forEach((task) => {
+        const row = document.createElement("div");
+        row.className = `task-item${task.done ? " done" : ""}`;
+        row.innerHTML = `<button class="task-check" aria-label="إتمام المهمة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg></button><span class="task-text"></span><button class="task-del" aria-label="حذف المهمة"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"></path></svg></button>`;
+        row.querySelector(".task-text").textContent = task.text;
+        const toggle = () => { task.done = !task.done; saveState(); renderTasks(); };
+        row.querySelector(".task-check").addEventListener("click", toggle);
+        row.querySelector(".task-text").addEventListener("click", toggle);
+        row.querySelector(".task-del").addEventListener("click", () => { state.tasks = state.tasks.filter((t) => t.id !== task.id); saveState(); renderTasks(); });
+        list.appendChild(row);
+      });
+    }
+
+    $("taskForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = $("taskInput");
+      const text = input.value.trim();
+      if (!text) return;
+      state.tasks.unshift({ id: `t_${Date.now()}`, text, done: false });
+      input.value = "";
+      saveState();
+      renderTasks();
+    });
+    renderTasks();
+
+    function getActiveDhikr() { return state.adhkar.find((d) => d.id === state.activeDhikrId) || state.adhkar[0]; }
+    function renderTasbih() {
+      const dhikr = getActiveDhikr();
+      const current = state.counts[dhikr.id] || 0;
+      const pct = Math.min(100, (current / dhikr.goal) * 100);
+      $("currentDhikrTitle").textContent = dhikr.name;
+      $("currentDhikrHint").textContent = dhikr.hint || "اضغط على الزر للتسبيح بهدوء وطمأنينة";
+      $("countDisplay").textContent = current;
+      $("goalText").textContent = `الهدف: ${dhikr.goal}`;
+      $("progressBar").style.width = `${pct}%`;
+      $("todayCount").textContent = state.todayCount;
+      $("totalCount").textContent = state.totalCount;
+    }
+
+    $("tapBtn").addEventListener("click", () => {
+      const dhikr = getActiveDhikr();
+      const next = (state.counts[dhikr.id] || 0) + 1;
+      state.counts[dhikr.id] = next;
+      state.todayCount += 1;
+      state.totalCount += 1;
+      saveState();
+
+      const countEl = $("countDisplay");
+      countEl.classList.remove("pop");
+      void countEl.offsetWidth;
+      countEl.classList.add("pop");
+      setTimeout(() => countEl.classList.remove("pop"), 120);
+      if (navigator.vibrate) navigator.vibrate(15);
+
+      renderTasbih();
+      if (next === dhikr.goal) { $("goalCompleteMsg").textContent = `لقد أتممت ${dhikr.goal} من «${dhikr.name}».`; $("goalOverlay").classList.add("open"); }
+      else if (next % 10 === 0) { showToast(`ما شاء الله • ${next}`); }
+    });
+
+    $("resetBtn").addEventListener("click", () => $("confirmOverlay").classList.add("open"));
+    $("cancelResetBtn").addEventListener("click", () => $("confirmOverlay").classList.remove("open"));
+    $("confirmResetBtn").addEventListener("click", () => { state.counts[getActiveDhikr().id] = 0; saveState(); renderTasbih(); $("confirmOverlay").classList.remove("open"); showToast("تم تصفير العداد"); });
+
+    $("goalContinueBtn").addEventListener("click", () => $("goalOverlay").classList.remove("open"));
+    $("goalChooseOtherBtn").addEventListener("click", () => { $("goalOverlay").classList.remove("open"); openDhikrSheet(); });
+
+    function renderDhikrSheet() {
+      const list = $("dhikrList");
+      list.innerHTML = "";
+      state.adhkar.forEach((d) => {
+        const btn = document.createElement("button");
+        btn.className = `dhikr-option${d.id === state.activeDhikrId ? " selected" : ""}`;
+        btn.innerHTML = `<span class="d-name"></span><span class="d-goal">الهدف: ${d.goal} • (${state.counts[d.id] || 0})</span>`;
+        btn.querySelector(".d-name").textContent = d.name;
+        btn.addEventListener("click", () => { state.activeDhikrId = d.id; saveState(); renderTasbih(); $("dhikrOverlay").classList.remove("open"); });
+        list.appendChild(btn);
+      });
+    }
+
+    function openDhikrSheet() { renderDhikrSheet(); $("dhikrOverlay").classList.add("open"); }
+    $("openDhikrSheetBtn").addEventListener("click", openDhikrSheet);
+    $("openManageSheetBtn").addEventListener("click", () => { openDhikrSheet(); setTimeout(() => $("customDhikrName").focus(), 200); });
+    $("closeDhikrBtn").addEventListener("click", () => $("dhikrOverlay").classList.remove("open"));
+    $("dhikrOverlay").addEventListener("click", (e) => { if (e.target === $("dhikrOverlay")) $("dhikrOverlay").classList.remove("open"); });
+
+    $("customDhikrForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = $("customDhikrName").value.trim();
+      const goalVal = parseInt($("customDhikrGoal").value, 10);
+      if (name) {
+        const newId = `c_${Date.now()}`;
+        state.adhkar.push({ id: newId, name, goal: goalVal > 0 ? goalVal : 100, hint: "ذكر مخصص" });
+        state.activeDhikrId = newId;
+      } else if (goalVal > 0) {
+        getActiveDhikr().goal = goalVal;
+      } else return;
+      $("customDhikrName").value = "";
+      $("customDhikrGoal").value = "";
+      saveState();
+      renderTasbih();
+      renderDhikrSheet();
+      showToast("تم الحفظ بنجاح");
+    });
+
+    renderTasbih();
+  </script>
+</body>
+</html>
 
