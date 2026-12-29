@@ -1,17 +1,25 @@
 name: Build Athar APK
 
 on:
+  workflow_dispatch:
   push:
     branches: [ main ]
-  workflow_dispatch:
 
 jobs:
   build-android:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Verify android directory contents
+        run: |
+          pwd
+          ls -la
+          ls -la android || true
+          ls -la android/app || true
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -26,9 +34,10 @@ jobs:
 
       - name: Build Debug APK
         working-directory: android
-        run: gradle assembleDebug
+        run: gradle assembleDebug --stacktrace
 
       - name: Upload APK artifact
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: athar-debug-apk
