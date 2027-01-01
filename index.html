@@ -428,6 +428,10 @@
           <button class="dhikr-side" id="openDhikrSheetBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"></path></svg><span>اختيار الذكر</span></button>
           <button class="manage-side" id="openManageSheetBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"></path></svg><span>إضافة / الهدف</span></button>
         </div>
+        <div class="tasbih-actions-row floating-actions-row">
+          <button class="dhikr-side" id="startFloatingTasbihBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M3 12h18"></path><circle cx="12" cy="12" r="8"></circle></svg><span>تشغيل المسبحة العائمة</span></button>
+          <button class="manage-side" id="stopFloatingTasbihBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg><span>إيقاف المسبحة العائمة</span></button>
+        </div>
         <div class="counter-card">
           <div class="count-display" id="countDisplay">0</div>
           <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
@@ -718,6 +722,23 @@
       renderTasbih();
       if (next === dhikr.goal) { $("goalCompleteMsg").textContent = `لقد أتممت ${dhikr.goal} من «${dhikr.name}».`; $("goalOverlay").classList.add("open"); }
       else if (next % 10 === 0) { showToast(`ما شاء الله • ${next}`); }
+    });
+
+    $("startFloatingTasbihBtn").addEventListener("click", () => {
+      if (window.AtharNative && typeof window.AtharNative.startFloatingTasbih === "function") {
+        window.AtharNative.startFloatingTasbih();
+      } else {
+        showToast("ميزة المسبحة العائمة متاحة من تطبيق أَثَر المثبّت.");
+      }
+    });
+
+    $("stopFloatingTasbihBtn").addEventListener("click", () => {
+      if (window.AtharNative && typeof window.AtharNative.stopFloatingTasbih === "function") {
+        window.AtharNative.stopFloatingTasbih();
+        showToast("تم إرسال طلب إيقاف المسبحة العائمة.");
+      } else {
+        showToast("ميزة المسبحة العائمة متاحة من تطبيق أَثَر المثبّت.");
+      }
     });
 
     $("resetBtn").addEventListener("click", () => $("confirmOverlay").classList.add("open"));
