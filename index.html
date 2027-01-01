@@ -327,12 +327,25 @@
     .form-row { display: flex; gap: 10px; }
 
     @media (max-width: 780px) {
-      .app-shell { padding: 16px 14px 96px; }
-      .sidebar { right: 50%; top: auto; bottom: 14px; transform: translateX(50%); width: calc(100% - 28px); max-width: 390px; flex-direction: row; justify-content: space-around; padding: 8px 12px; gap: 4px; }
-      .sidebar-brand, .nav-divider, .nav-btn::after { display: none; }
+      .app-shell { padding: 16px 78px 24px 14px; }
+      .sidebar {
+        right: 8px; top: 50%; bottom: auto; transform: translateY(-50%);
+        width: 58px; max-height: calc(100dvh - 28px); overflow-y: auto;
+        flex-direction: column; justify-content: flex-start; padding: 9px 5px; gap: 5px;
+        border-radius: 24px;
+      }
+      .sidebar-brand { width: 42px; height: 42px; font-size: 18px; margin-bottom: 2px; }
+      .nav-divider { display: block; width: 24px; margin: 1px 0; }
+      .nav-btn { width: 42px; height: 42px; border-radius: 14px; flex: 0 0 auto; }
+      .nav-btn::after { display: none; }
       .dua-quote-mark { width: 82px; height: 62px; left: 16px; }
       .dua-text { font-size: 19px; }
       .count-display { font-size: 64px; }
+    }
+    @media (max-width: 380px) {
+      .app-shell { padding-right: 70px; }
+      .sidebar { right: 6px; width: 54px; padding: 8px 4px; }
+      .nav-btn, .sidebar-brand { width: 40px; height: 40px; }
     }
   </style>
 </head>
