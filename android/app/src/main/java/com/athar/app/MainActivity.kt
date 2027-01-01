@@ -30,7 +30,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         setContentView(webView)
-        webView.loadUrl("https://ssi26.github.io/athar-app/")
+        webView.loadUrl("file:///android_asset/index.html")
     }
 
     /**
