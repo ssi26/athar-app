@@ -3,7 +3,9 @@ name: Build Athar APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches:
+      - main
+      - rebuild-athar-2027-01-01
 
 jobs:
   build-android:
@@ -12,7 +14,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.ref }}
 
       - name: Verify android directory contents
         run: |
