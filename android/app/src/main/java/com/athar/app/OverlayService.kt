@@ -12,9 +12,7 @@ import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
-import android.os.Handler
 import android.os.IBinder
-import android.os.Looper
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
@@ -31,26 +29,17 @@ class OverlayService : Service() {
     private lateinit var params: WindowManager.LayoutParams
     private lateinit var prefs: SharedPreferences
 
-    private val handler = Handler(Looper.getMainLooper())
     private var count = 0
-
     private var initialX = 0
     private var initialY = 0
     private var initialTouchX = 0f
     private var initialTouchY = 0f
     private var isDragging = false
-    private var isLongPressed = false
     private var touchSlop = 0
-
-    private val longPressRunnable = Runnable {
-        if (!isDragging) {
-            isLongPressed = true
-            openMainApp()
-        }
-    }
 
     override fun onCreate() {
         super.onCreate()
+
         prefs = getSharedPreferences("athar_overlay_prefs", Context.MODE_PRIVATE)
         count = prefs.getInt("overlay_count", 0)
         touchSlop = ViewConfiguration.get(this).scaledTouchSlop
@@ -59,29 +48,36 @@ class OverlayService : Service() {
         createOverlayButton()
     }
 
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        return START_NOT_STICKY
+    }
+
     private fun startForegroundNotification() {
         val channelId = "athar_overlay_channel"
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 channelId,
                 "زر أَثَر العائم",
                 NotificationManager.IMPORTANCE_LOW
             )
-            val manager = getSystemService(NotificationManager::class.java)
-            manager.createNotificationChannel(channel)
+            getSystemService(NotificationManager::class.java)
+                .createNotificationChannel(channel)
         }
 
         val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
-        val pendingIntent = PendingIntent.getActivity(
-            this,
-            0,
-            launchIntent,
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
+        val pendingIntent = launchIntent?.let {
+            PendingIntent.getActivity(
+                this,
+                0,
+                it,
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            )
+        }
 
         val notification: Notification = NotificationCompat.Builder(this, channelId)
             .setContentTitle("أَثَر | المسبحة العائمة")
-            .setContentText("اضغط للتسبيح • اضغط مطولاً لفتح التطبيق")
+            .setContentText("اضغط للعدّ • اسحب لتحريك الزر")
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentIntent(pendingIntent)
             .setOngoing(true)
@@ -100,11 +96,11 @@ class OverlayService : Service() {
             TypedValue.COMPLEX_UNIT_DIP, 16f, resources.displayMetrics
         )
 
-        val bg = GradientDrawable().apply {
+        val backgroundDrawable = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             cornerRadius = radiusPx
-            setColor(Color.parseColor("#F2EDDF")) // اللون العاجي (Cream)
-            setStroke(3, Color.parseColor("#B6AA8E")) // إطار زيتوني خفيف
+            setColor(Color.parseColor("#F2EDDF"))
+            setStroke(3, Color.parseColor("#B6AA8E"))
         }
 
         overlayView = TextView(this).apply {
@@ -112,7 +108,7 @@ class OverlayService : Service() {
             setTextColor(Color.parseColor("#202719"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
             gravity = Gravity.CENTER
-            background = bg
+            background = backgroundDrawable
             elevation = 12f
         }
 
@@ -143,31 +139,31 @@ class OverlayService : Service() {
                     initialTouchX = event.rawX
                     initialTouchY = event.rawY
                     isDragging = false
-                    isLongPressed = false
-                    handler.postDelayed(longPressRunnable, 550)
                     true
                 }
 
                 MotionEvent.ACTION_MOVE -> {
                     val dx = (initialTouchX - event.rawX).toInt()
                     val dy = (event.rawY - initialTouchY).toInt()
+
                     if (abs(dx) > touchSlop || abs(dy) > touchSlop) {
                         isDragging = true
-                        handler.removeCallbacks(longPressRunnable)
                     }
+
                     if (isDragging) {
-                        params.x = initialX + dx
-                        params.y = initialY + dy
+                        params.x = (initialX + dx).coerceAtLeast(0)
+                        params.y = (initialY + dy).coerceAtLeast(0)
                         windowManager.updateViewLayout(overlayView, params)
                     }
                     true
                 }
 
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    handler.removeCallbacks(longPressRunnable)
-                    if (!isDragging && !isLongPressed && event.action == MotionEvent.ACTION_UP) {
-                        incrementCounter()
-                    }
+                MotionEvent.ACTION_UP -> {
+                    if (!isDragging) incrementCounter()
+                    true
+                }
+
+                MotionEvent.ACTION_CANCEL -> {
                     true
                 }
 
@@ -184,19 +180,11 @@ class OverlayService : Service() {
         prefs.edit().putInt("overlay_count", count).apply()
     }
 
-    private fun openMainApp() {
-        val intent = packageManager.getLaunchIntentForPackage(packageName)?.apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        }
-        if (intent != null) startActivity(intent)
-    }
-
     override fun onDestroy() {
-        super.onDestroy()
-        handler.removeCallbacks(longPressRunnable)
         if (::overlayView.isInitialized && overlayView.isAttachedToWindow) {
             windowManager.removeView(overlayView)
         }
+        super.onDestroy()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
